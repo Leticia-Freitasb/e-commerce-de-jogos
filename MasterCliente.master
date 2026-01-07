@@ -1,0 +1,528 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="MasterCliente.master.cs" Inherits="MasterPage" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GameStore - Sua Loja de Jogos</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --tema_cor_1: #32383e;
+            --tema_cor_2: #f54f29;
+            --tema_cor_3: #fff;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        
+        main {
+            flex: 1;
+            padding: 20px 0;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .category-menu .nav-link {
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            margin: 0 5px;
+        }
+        
+        .category-menu .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .sidebar {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .content-area {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        footer {
+            margin-top: auto;
+        }
+        
+        .categoria-lista {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .categoria-lista li {
+            margin-bottom: 5px;
+            padding: 8px 15px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        
+        .categoria-lista li:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .categoria-lista li:last-child {
+            border-bottom: none;
+        }
+        
+        .categoria-lista a {
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .categoria-lista a:hover {
+            color: var(--tema_cor_2);
+        }
+        
+        .checkbox-label {
+            cursor: pointer;
+            margin-bottom: 0;
+            width: 100%;
+        }
+        
+        .filtro-checkbox {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .filter-text {
+            cursor: default; /* Impede que o texto seja clicável */
+            user-select: none; /* Impede seleção de texto */
+        }
+        .carrinho-contador {
+            background-color: var(--tema_cor_2);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        
+        /* Ajustes para mobile */
+        @media (max-width: 768px) {
+            .category-menu .nav-pills {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .category-menu .nav-link {
+                white-space: nowrap;
+            }
+            
+            .sidebar {
+                margin-top: 20px;
+            }
+        }
+    </style>
+
+    <asp:ContentPlaceHolder id="head" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- HEADER / NAVBAR -->
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+                <div class="container">
+                    <a class="navbar-brand fw-bold" href="HomeCliente.aspx">
+                        <i class="fas fa-gamepad me-2"></i>GameStore
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" href="Carrinho.aspx">
+                                    <i class="fas fa-shopping-cart"></i> Carrinho 
+                                    <span id="contadorCarrinho" runat="server" class="carrinho-contador">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                        
+                        <!-- Botão de Logout no canto direito -->
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <asp:LinkButton ID="btnLogout" runat="server" CssClass="nav-link" OnClick="btnLogout_Click">
+                                    <i class="fas fa-sign-out-alt me-1"></i> Sair
+                                </asp:LinkButton>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Barra de pesquisa -->
+            <div class="bg-light py-3">
+                <div class="container">
+                    <div class="search-container d-flex">
+                        <asp:TextBox runat="server" ID="txtPesquisa" CssClass="form-control me-2" placeholder="Pesquisar jogos ou gift cards..."></asp:TextBox>
+                        <asp:Button runat="server" ID="btnBuscar" CssClass="btn btn-primary" Text="🔍 Buscar" OnClick="btnBuscar_Click" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu de seções -->
+            <div class="bg-secondary category-menu">
+                <div class="container">
+                    <ul class="nav nav-pills justify-content-center py-2">
+                        <li class="nav-item"><a class="nav-link text-white" href="HomeClienteProdutos.aspx?plataformaGrupo=pc">PC</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="HomeClienteProdutos.aspx?plataformaGrupo=playstation">Playstation</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="HomeClienteProdutos.aspx?plataformaGrupo=xbox">Xbox</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="HomeClienteProdutos.aspx?plataformaGrupo=nintendo">Nintendo</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="HomeClienteProdutos.aspx?tipo=Jogo">Jogos</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="HomeClienteProdutos.aspx?tipo=GiftCard">Gift Cards</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="container my-4">
+            <div class="row">
+                <!-- Sidebar à esquerda -->
+                <aside class="col-3">
+                    <!-- CARD GÊNEROS -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Gêneros</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul class="categoria-lista">
+                                <asp:Repeater ID="rptGeneros" runat="server">
+                                    <ItemTemplate>
+                                        <li>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="d-flex align-items-center">
+                                                    <input type="checkbox" class="filtro-checkbox" 
+                                                           value='<%# Eval("IdGenero") %>' 
+                                                           data-tipo="generos" />
+                                                    <span class="filter-text"><%# Eval("NomeGenero") %></span>
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill"><%# Eval("Total") %></span>
+                                            </div>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- CARD DESENVOLVEDORES -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Desenvolvedores</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul class="categoria-lista">
+                                <asp:Repeater ID="rptDesenvolvedores" runat="server">
+                                    <ItemTemplate>
+                                        <li>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="d-flex align-items-center">
+                                                    <input type="checkbox" class="filtro-checkbox" 
+                                                           value='<%# Eval("IdDesenvolvedor") %>' 
+                                                           data-tipo="desenvolvedores" />
+                                                    <span class="filter-text"><%# Eval("NomeDesenvolvedor") %></span>
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill"><%# Eval("Total") %></span>
+                                            </div>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- CARD PUBLICADORAS -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Publicadoras</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul class="categoria-lista">
+                                <asp:Repeater ID="rptPublicadoras" runat="server">
+                                    <ItemTemplate>
+                                        <li>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="d-flex align-items-center">
+                                                    <input type="checkbox" class="filtro-checkbox" 
+                                                           value='<%# Eval("IdPublicadora") %>' 
+                                                           data-tipo="publicadoras" />
+                                                    <span class="filter-text"><%# Eval("NomePublicadora") %></span>
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill"><%# Eval("Total") %></span>
+                                            </div>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- CARD CLASSIFICAÇÃO ETÁRIA -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Classificação Etária</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul class="categoria-lista">
+                                <asp:Repeater ID="rptClassificacoes" runat="server">
+                                    <ItemTemplate>
+                                        <li>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="d-flex align-items-center">
+                                                    <input type="checkbox" class="filtro-checkbox" 
+                                                           value='<%# Eval("IdClassificacao") %>' 
+                                                           data-tipo="classificacoes" />
+                                                    <span class="filter-text"><%# Eval("NomeClassificacao") %></span>
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill"><%# Eval("Total") %></span>
+                                            </div>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- CARD PLATAFORMAS -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Plataformas</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <ul class="categoria-lista">
+                                <asp:Repeater ID="rptPlataformas" runat="server">
+                                    <ItemTemplate>
+                                        <li>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="d-flex align-items-center">
+                                                    <input type="checkbox" class="filtro-checkbox" 
+                                                           value='<%# Eval("IdPlataforma") %>' 
+                                                           data-tipo="plataformas" />
+                                                    <span class="filter-text"><%# Eval("NomePlataforma") %></span>
+                                                </div>
+                                                <span class="badge bg-primary rounded-pill"><%# Eval("Total") %></span>
+                                            </div>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Botões de filtro -->
+                    <div class="card mb-3">
+                    </div>
+                </aside>
+
+                <!-- Conteúdo principal -->
+                <section class="col-9">
+                    <div class="content-area">
+                        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server"></asp:ContentPlaceHolder>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-dark text-light py-4 mt-4">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <h5>GameStore</h5>
+                        <p>Sua loja especializada em jogos e gift cards para todas as plataformas.</p>
+                    </div>
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <h5>Links Rápidos</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="Home.aspx" class="text-light">Home</a></li>
+                            <li><a href="Carrinho.aspx" class="text-light">Carrinho</a></li>
+                            <li><a href="Contato.aspx" class="text-light">Contato</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Contato</h5>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-envelope me-2"></i> contato@gamestore.com</li>
+                            <li><i class="fas fa-phone me-2"></i> (11) 9999-9999</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr class="my-4 bg-light">
+                <div class="text-center">
+                    <p class="mb-0">&copy; <%= DateTime.Now.Year %> - GameStore. Todos os direitos reservados.</p>
+                </div>
+            </div>
+        </footer>
+    </form>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Função para carregar os filtros da URL quando a página carrega
+        function carregarFiltrosDaURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            // Para cada tipo de filtro, marca as checkboxes baseado na URL
+            const tipos = ['generos', 'desenvolvedores', 'publicadoras', 'classificacoes', 'plataformas'];
+
+            tipos.forEach(tipo => {
+                if (urlParams.has(tipo)) {
+                    const valores = urlParams.get(tipo).split(',');
+                    valores.forEach(valor => {
+                        const checkbox = document.querySelector(`input[type="checkbox"][value="${valor}"][data-tipo="${tipo}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                        }
+                    });
+                }
+            });
+        }
+
+        // Função para aplicar filtros (agora com múltiplas seleções)
+        function aplicarFiltros() {
+            const filtros = {
+                generos: [],
+                desenvolvedores: [],
+                publicadoras: [],
+                classificacoes: [],
+                plataformas: []
+            };
+
+            // Coleta TODOS os checkboxes marcados de cada categoria
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+                const tipo = checkbox.getAttribute('data-tipo');
+                const valor = checkbox.value;
+
+                if (tipo && filtros.hasOwnProperty(tipo)) {
+                    filtros[tipo].push(valor);
+                }
+            });
+
+            // Constrói a URL baseada na URL atual para preservar parâmetros existentes
+            const urlAtual = new URL(window.location.href);
+            const params = new URLSearchParams(urlAtual.search);
+
+            // Preserva o parâmetro de pesquisa se existir
+            const termoPesquisa = params.get('pesquisa');
+
+            // Atualiza apenas os parâmetros de filtro, mantendo os outros
+            Object.keys(filtros).forEach(tipo => {
+                if (filtros[tipo].length > 0) {
+                    params.set(tipo, filtros[tipo].join(','));
+                } else {
+                    params.delete(tipo);
+                }
+            });
+
+            // Remove parâmetro de página para voltar à primeira página
+            params.delete('pagina');
+
+            // Se havia uma pesquisa, mantém ela
+            if (termoPesquisa) {
+                params.set('pesquisa', termoPesquisa);
+            }
+
+            const url = 'HomeClienteProdutos.aspx' + (params.toString() ? '?' + params.toString() : '');
+            window.location.href = url;
+        }
+
+        // Função para carregar os filtros da URL quando a página carrega
+        function carregarFiltrosDaURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+
+            // Para cada tipo de filtro, marca as checkboxes baseado na URL
+            const tipos = ['generos', 'desenvolvedores', 'publicadoras', 'classificacoes', 'plataformas'];
+
+            tipos.forEach(tipo => {
+                if (urlParams.has(tipo)) {
+                    const valores = urlParams.get(tipo).split(',');
+                    valores.forEach(valor => {
+                        const checkbox = document.querySelector(`input[type="checkbox"][value="${valor}"][data-tipo="${tipo}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                        }
+                    });
+                }
+            });
+        }
+
+        // Função para limpar filtros
+        function limparFiltros() {
+            // Desmarca todos os checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            // Redireciona para a página sem filtros
+            window.location.href = 'HomeClienteProdutos.aspx';
+        }
+        function atualizarContadorCarrinho() {
+            // Fazer uma requisição AJAX para obter a quantidade de itens no carrinho
+            fetch('ObterQuantidadeCarrinho.ashx')
+                .then(response => response.text())
+                .then(quantidade => {
+                    document.getElementById('contadorCarrinho').textContent = quantidade;
+                });
+        }
+        // Event listeners quando o DOM carrega
+        document.addEventListener('DOMContentLoaded', function () {
+            // Carrega os filtros da URL
+            carregarFiltrosDaURL();
+            atualizarContadorCarrinho();
+
+            // Aplica filtros automaticamente quando checkbox é clicado (com delay)
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function () {
+                    clearTimeout(window.filtroTimeout);
+                    window.filtroTimeout = setTimeout(aplicarFiltros, 500);
+                });
+            });
+
+            // Impede que o texto seja clicável
+            document.querySelectorAll('.filter-text').forEach(text => {
+                text.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
